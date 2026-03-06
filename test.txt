@@ -1,0 +1,56 @@
+...copy-paste anywhere—like Notion, Google Docs, or a text file. Here's the full thing, clean and structured, ready to go. Just grab it.
+
+**Kid Patrol Radio System – Full Design Summary (Text Version)**
+
+**Project Overview**  
+A simple, voice-activated wristwatch-style device for kids. One big button: press to talk, hold for emergency. Parents use a phone app to answer calls, see location, talk back. Relays (parent boxes) forward messages over LoRa radio + Wi-Fi/internet. Waterproof, rechargeable, no screen, no phone for kid.
+
+**Kid's Unit: "Pocket Ranger" (Wristwatch)**  
+- **Size & Weight**: ~70mm tall × 45mm wide × 25mm thick; 70–80g (like a chunky watch).  
+- **Button**: One big red PTT (push-to-talk) on top—recessed 3mm, with flip-up silicone cover.  
+- **How Kid Uses It**:  
+  - Flip cover up → press once → single beep ("Ready!") → speak "Call Dad!", "Call Mom!", "Call Coach!", "I'm okay!" → rings parent's phone.  
+  - Hold 5 seconds → emergency: loud buzz + "HELP!" to all parents.  
+  - Hold 2 seconds → "I'm okay" + location ping.  
+- **Battery**: 1000mAh LiPo rechargeable—4–6 hours active; USB flap on side.  
+- **Feedback**: Beeps only—short = sent, two = "Try again", three = "No signal". Low battery: beep every 5 seconds.  
+- **Case**: 3D-printed PETG, curved wrist back, silicone strap. Waterproof (IP67) with O-ring cord (2mm diameter) in lid groove. Lid screws shut (4 M1.4 glasses screws)—full access for battery swap.  
+- **Inside**: Heltec WiFi LoRa 32 V3 board (ESP32 brain), electret mic, 8-ohm speaker, TP4056 charger.  
+- **Cost**: $56–$66 per unit (home-printed case).  
+
+**Parent's Units (Two Types)**  
+1. **Windowsill Relay** (Easy):  
+   - Heltec board + built-in 5dBi antenna.  
+   - Plug-in USB power—place on windowsill.  
+   - Range: 1–2 miles.  
+   - Cost: $40–$50.  
+
+2. **Roof Climber** (Max Range):  
+   - Heltec + external 9dBi fiberglass SMA antenna + 10ft cable.  
+   - Mount high, wire indoors.  
+   - Range: 3+ miles.  
+   - Cost: $50–$60.  
+
+**How Calls Work**  
+- Kid says "Call Dad!" → nearest relay (Dad's box, Mom's, friend's) grabs LoRa packet → forwards via Wi-Fi/internet (MQTT) → parent's app rings ("Kid calling!").  
+- Parent taps "Answer" → kid hears through speaker.  
+- Mom/Coach/Grandma: Just app on phone—no hardware.  
+
+**App (Custom Wrapper)**  
+- Build on Meshtastic SDK (Flutter/React Native).  
+- Extra: Voice-to-text, custom ringtones, safe zones, battery alerts.  
+- Parents see map dot, caller ID, talk back.  
+
+**Safety & Fun**  
+- No accidental presses: Recessed button + flip cover.  
+- No always-on mic—only after press.  
+- Waterproof, tough—kid can splash, drop, wear all day.  
+- Teach: "Flip, press, talk—like a magic watch!"  
+
+**Build Notes**  
+- Flash Heltec with Meshtastic (custom fork for voice/keywords).  
+- O-ring: 2mm silicone cord—trim, lay in groove.  
+- Battery swap: Unscrew lid, pull LiPo, plug new one—20 seconds.  
+- Total for two kids + one relay: ~$150–$200.  
+
+Copy this whole block—paste, edit, share. Want me to split it into sections (like "Kid Unit" separate) or add a shopping list next?
