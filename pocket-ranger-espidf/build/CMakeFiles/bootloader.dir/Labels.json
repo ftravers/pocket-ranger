@@ -1,0 +1,43 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/CMakeFiles/bootloader"
+		},
+		{
+			"file" : "/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/CMakeFiles/bootloader.rule"
+		},
+		{
+			"file" : "/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/CMakeFiles/bootloader-complete.rule"
+		},
+		{
+			"file" : "/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule"
+		},
+		{
+			"file" : "/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule"
+		},
+		{
+			"file" : "/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule"
+		},
+		{
+			"file" : "/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule"
+		},
+		{
+			"file" : "/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule"
+		},
+		{
+			"file" : "/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule"
+		},
+		{
+			"file" : "/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"bootloader"
+		],
+		"name" : "bootloader"
+	}
+}

@@ -1,0 +1,1 @@
+/home/trentoo/projects/claude-telegram-bot/claude-hooks-master/format-response.sh

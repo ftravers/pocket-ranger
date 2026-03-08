@@ -1,0 +1,515 @@
+* Kid Patrol Radio System – Full Design Summary (Text Version)
+
+* Project Overview
+
+A simple, voice-activated wristwatch-style device for kids. One big
+button: press to talk, hold for emergency. Parents use a phone app to
+answer calls, see location, talk back. Relays (parent boxes) forward
+messages over LoRa radio + Wi-Fi/internet. Waterproof, rechargeable,
+no screen, no phone for kid.
+
+* Kid's Unit: "Pocket Ranger" (Wristwatch)
+
+- *Size & Weight*: ~70mm tall × 45mm wide × 25mm thick; 70–80g (like a chunky watch).
+
+- *Button*: One big red PTT (push-to-talk) on top—recessed 3mm, with flip-up silicone cover.
+
+- *How Kid Uses It*:
+  - Flip cover up → press once → single beep ("Ready!") → speak "Call Dad!", "Call Mom!", "Call Coach!", "I'm okay!" → rings parent's phone.
+
+  - Hold 5 seconds → emergency: loud buzz + "HELP!" to all parents.
+
+  - Hold 2 seconds → "I'm okay" + location ping.
+
+- *Battery*: 1000mAh LiPo rechargeable—4–6 hours active; USB flap on side.
+
+- *Feedback*: Beeps only—short = sent, two = "Try again", three = "No signal". Low battery: beep every 5 seconds.
+
+- *Case*: 3D-printed PETG, curved wrist back, silicone strap. Waterproof (IP67) with O-ring cord (2mm diameter) in lid groove. Lid screws shut (4 M1.4 glasses screws)—full access for battery swap.
+
+- *Inside*: Heltec WiFi LoRa 32 V3 board (ESP32 brain), electret mic, 8-ohm speaker, TP4056 charger.
+
+- *Cost*: $56–$66 per unit (home-printed case).
+
+* Parent's Units (Two Types)
+
+1. *Windowsill Relay* (Easy):
+   - Heltec board + built-in 5dBi antenna.
+   - Plug-in USB power—place on windowsill.
+   - Range: 1–2 miles.
+   - Cost: $40–$50.
+
+2. *Roof Climber* (Max Range):
+   - Heltec + external 9dBi fiberglass SMA antenna + 10ft cable.
+   - Mount high, wire indoors.
+   - Range: 3+ miles.
+   - Cost: $50–$60.
+
+* How Calls Work
+
+- Kid says "Call Dad!" → nearest relay (Dad's box, Mom's, friend's) grabs LoRa packet → forwards via Wi-Fi/internet (MQTT) → parent's app rings ("Kid calling!").
+
+- Parent taps "Answer" → kid hears through speaker.
+
+- Mom/Coach/Grandma: Just app on phone—no hardware.
+
+* App (Custom Wrapper)
+
+- Build on Meshtastic SDK (Flutter/React Native).
+
+- Extra: Voice-to-text, custom ringtones, safe zones, battery alerts.
+
+- Parents see map dot, caller ID, talk back.
+
+* Safety & Fun
+
+- No accidental presses: Recessed button + flip cover.
+
+- No always-on mic—only after press.
+
+- Waterproof, tough—kid can splash, drop, wear all day.
+
+- Teach: "Flip, press, talk—like a magic watch!"
+
+* Build Notes
+
+- Flash Heltec with Meshtastic (custom fork for voice/keywords).
+
+- O-ring: 2mm silicone cord—trim, lay in groove.
+
+- Battery swap: Unscrew lid, pull LiPo, plug new one—20 seconds.
+
+- Total for two kids + one relay: ~$150–$200.
+
+* Development Phases
+
+** Phase 1: Basic LoRa Communication (Split into 1a & 1b)
+
+*** Goal
+*Phase 1a:* Get 1 Heltec board, verify it works (development environment, OLED, basic functionality). Low risk investment.
+
+*Phase 1b:* After 1st board verified, get 2nd board and establish LoRa communication between them. Test range and reliability.
+
+*** Hardware Shopping Guide
+
+**** Board Specifications - Heltec WiFi LoRa 32 V3
+
+- *Processor*: ESP32-S3FN8 (Dual-core Xtensa LX7, up to 240 MHz)
+- *LoRa Chip*: SX1262
+- *Memory*: 8MB Flash (No PSRAM - WiFi/BT can't run simultaneously)
+- *Display*: 0.96" OLED built-in
+- *Connectivity*: LoRa + WiFi + Bluetooth BLE
+- *Power*: USB-C, onboard battery management (SH1.25-2 connector)
+- *Protection*: ESD, short circuit, RF shielding
+
+**** Frequency Band for Canada
+*IMPORTANT*: You need the *915 MHz* version (902-928 MHz range)
+- Do NOT buy the 868 MHz (European) version
+- Do NOT buy the 433 MHz version
+
+**** Where to Buy (Canada)
+
+***** Option 1: Amazon.ca (Recommended - Fast Shipping)
+- Board Only: https://www.amazon.ca/LoRa-32-V3-ESP32-S3FN8-Development/dp/B0FM876FNF
+- Board + Case + Battery: https://www.amazon.ca/Heltec-32-Development-Meshtastic-Compatible/dp/B0FJXLD2GL
+- Pros: Fast shipping (Prime eligible?), easy returns
+- Cons: Usually more expensive
+
+***** Option 2: eBay (China sellers - Budget Option)
+- Price range: ~$9-21 USD per board
+- Shipping: ~$5-20 USD (import fees often included)
+- Delivery: 2-4 weeks typically
+- Pros: Cheapest option
+- Cons: Slower shipping, variable quality control
+
+***** Option 3: Rokland (US-based specialist)
+- Website: https://store.rokland.com/products/heltec-wifi-lora-32v3
+- Boards come pre-flashed with Meshtastic (optional)
+- Pros: Reliable, Meshtastic-focused
+- Cons: US shipping to Canada, possible duties
+
+**** Shopping List
+
+Minimum for Phase 1 (Start with 1 board to mitigate risk):
+- [X] 1x Heltec WiFi LoRa 32 V3 board (915 MHz)
+- [X] 1x USB-C cable (may have one already)
+- [X] 1x LoRa antenna (usually included with board)
+
+Later (after 1st board verified working):
+- [ ] 2nd Heltec WiFi LoRa 32 V3 board (915 MHz)
+- [ ] 2nd USB-C cable
+- [ ] 2nd LoRa antenna
+
+Helpful Additions:
+- [X] Breadboard + jumper wires (~$10-20 CAD)
+  - Amazon.ca: HUAREW Breadboard and Jumper Wires Kit
+  - Amazon.ca: WayinTop Jumper Wire Kit
+  - Canada Robotix: Jumper Wire Set (65pcs)
+
+- [X] Portable USB battery pack for field testing (~$15-30 CAD)
+  - Amazon.ca: INIU 10000mAh Power Bank (~$15-30 CAD, often on sale)
+  - Amazon.ca: Amazon Basics 10000mAh Ultra-Portable Charger
+  - Look for: 10000mAh capacity, USB-C, fast charging
+
+- [ ] (Optional) External 915MHz LoRa antennas with SMA connectors (~$10-25 CAD each)
+  - Amazon.ca: Meshtastic 915MHz LoRa Antenna 4.8dBi with SMA Male
+  - Amazon.com: DIYmalls 915MHz LoRa Antenna 2dBi U.FL to SMA (ships to Canada)
+  - Amazon.com: 915MHz LoRa Antenna 5-10dBi SMA Male (2-pack options)
+  - Rokland: US 915 MHz Helium & LoRa Antennas (US-based)
+  - Note: Check connector type - Heltec V3 uses IPEX/U.FL, may need pigtail adapter
+
+**** Estimated Costs (CAD)
+
+Budget Option (eBay):
+- 1x board: $10-20 CAD
+- Shipping: $5-15 CAD
+- *Total: ~$15-35 CAD*
+
+Fast Option (Amazon.ca):
+- 1x board: $20-40 CAD (estimate)
+- *Total: ~$20-40 CAD*
+
+(2nd board costs same when you order it later)
+
+*** Modified Approach: Start with 1 Board
+
+*Recommended:* Buy 1 board first to test in isolation, then order the 2nd board once you verify everything works.
+
+**** What you can test with 1 board:
+- Development environment setup
+- Board flashing and basic functionality
+- OLED display works
+- LoRa module initialization (can't test communication yet)
+- Button inputs
+- Power consumption
+- All the basics before committing to a 2nd board
+
+**** When to order the 2nd board:
+- After you successfully flash and run basic code
+- After OLED display works
+- Once you're confident the board isn't DOA
+- This way you catch any issues early and don't waste money
+
+*** Tasks
+
+*Phase 1a: Single Board Testing (Do First)*
+- [X] Research and order 1x Heltec WiFi LoRa 32 V3 board (start with one!)
+- [ ] Set up Arduino IDE or PlatformIO development environment
+- [ ] Install Heltec board definitions and libraries
+- [ ] Run 'blink' test to verify hardware
+- [ ] Test built-in OLED display
+- [ ] Test LoRa module initialization (won't transmit yet, just verify it loads)
+- [ ] Test button inputs / GPIO pins
+- [ ] Measure power consumption
+
+*Phase 1b: Two-Board Communication (After 1st board verified)*
+- [ ] Order 2nd Heltec WiFi LoRa 32 V3 board
+- [ ] Wait for 2nd board arrival
+- [ ] Flash and verify 2nd board works
+- [ ] Write simple LoRa sender code for Board A
+- [ ] Write simple LoRa receiver code for Board B
+- [ ] Test one-way communication (A → B)
+- [ ] Implement two-way ping-pong messaging
+- [ ] Test range at different distances (10m, 50m, 100m, 500m)
+- [ ] Document signal strength (RSSI) vs distance
+- [ ] Test through obstacles (walls, buildings, trees)
+
+*** Success Criteria
+
+*Phase 1a (Single Board):*
+- ✓ Development environment set up and working
+- ✓ Can successfully flash firmware to board
+- ✓ OLED display works
+- ✓ LoRa module initializes without errors
+- ✓ Board is verified working and not defective
+
+*Phase 1b (Two Boards):*
+- ✓ Both boards can send/receive LoRa messages reliably
+- ✓ You understand RSSI values and what's "good enough"
+- ✓ You've tested real-world range in your target environment
+- ✓ You know the limitations (walls, distance, obstacles)
+
+*** Timeline
+
+*Phase 1a:*
+- Hardware arrival: 1-2 weeks (if ordering online)
+- Setup and basic tests: 1-2 days
+- *Subtotal: ~1-2 weeks* (mostly waiting for hardware)
+
+*Phase 1b:*
+- Order 2nd board: immediate
+- 2nd board arrival: 1-2 weeks
+- LoRa communication working: 2-3 days
+- Range testing: 1-2 days
+- *Subtotal: ~1-2 weeks* (mostly waiting for 2nd board)
+
+*Total Phase 1: ~3-4 weeks* (but split into two low-risk stages)
+
+** Phase 2: Audio Transmission (1 weekend)
+
+*** Goal
+Add mic and speaker to one board, implement basic push-to-talk audio streaming over LoRa.
+
+*** Tasks
+- [ ] Research and order microphone (electret mic)
+- [ ] Research and order speaker (8-ohm)
+- [ ] Wire microphone to ESP32 ADC pin
+- [ ] Wire speaker to ESP32 DAC pin
+- [ ] Test microphone input (display audio levels on OLED)
+- [ ] Test speaker output (play test tones)
+- [ ] Implement audio capture and playback locally
+- [ ] Encode audio for LoRa transmission
+- [ ] Send audio packets over LoRa
+- [ ] Receive and decode audio packets
+- [ ] Playback received audio on speaker
+- [ ] Test audio quality and latency
+- [ ] Optimize audio compression/quality tradeoff
+
+*** Success Criteria
+- ✓ Can record audio from microphone
+- ✓ Can play audio through speaker
+- ✓ Audio transmits over LoRa in real-time
+- ✓ Audio quality is understandable (doesn't need to be perfect)
+- ✓ Latency is acceptable for walkie-talkie use
+
+** Phase 3: Two-Way Audio (1 weekend)
+
+*** Goal
+Both devices can talk and listen, switch between TX/RX modes.
+
+*** Tasks
+- [ ] Add second microphone and speaker to Board B
+- [ ] Implement PTT (push-to-talk) button logic
+- [ ] Create transmit/receive state machine
+- [ ] Test switching between TX and RX modes
+- [ ] Implement collision detection (both talk at once)
+- [ ] Add audio feedback (beep when starting/stopping)
+- [ ] Polish audio quality
+- [ ] Test full duplex conversation simulation
+
+*** Success Criteria
+- ✓ Both devices can transmit and receive
+- ✓ PTT button works reliably
+- ✓ Clear indication of who's transmitting
+- ✓ Conversation flows naturally (walkie-talkie style)
+
+** Phase 4: Meshtastic Firmware (1 weekend)
+
+*** Goal
+Flash Meshtastic firmware and understand how mesh networking works.
+
+*** Tasks
+- [ ] Read Meshtastic documentation
+- [ ] Flash Meshtastic firmware on both boards
+- [ ] Configure nodes (name, region, frequency)
+- [ ] Test basic text messaging via Meshtastic
+- [ ] Add third device to test mesh routing
+- [ ] Understand message routing and retransmission
+- [ ] Test mesh network reliability
+- [ ] Research Meshtastic custom plugin architecture
+
+*** Success Criteria
+- ✓ Meshtastic firmware running on all boards
+- ✓ Devices can send/receive text messages
+- ✓ Messages route through intermediate nodes
+- ✓ Understand how to extend Meshtastic for voice
+
+** Phase 5: Internet Bridge - MQTT Gateway (1 weekend)
+
+*** Goal
+Parent relay forwards LoRa messages to internet via Wi-Fi and MQTT.
+
+*** Tasks
+- [ ] Set up MQTT broker (CloudMQTT or self-hosted)
+- [ ] Configure parent relay to connect to Wi-Fi
+- [ ] Subscribe to LoRa messages on relay
+- [ ] Publish LoRa messages to MQTT topic
+- [ ] Test MQTT message delivery
+- [ ] Implement bidirectional bridge (MQTT → LoRa)
+- [ ] Add message queuing for reliability
+- [ ] Test with multiple relays
+
+*** Success Criteria
+- ✓ Parent relay connects to Wi-Fi
+- ✓ LoRa messages forward to MQTT
+- ✓ MQTT messages forward to LoRa
+- ✓ Messages delivered reliably
+
+** Phase 6: Basic Parent App (1-2 weekends)
+
+*** Goal
+Simple mobile app that receives notifications and allows talk-back.
+
+*** Tasks
+- [ ] Choose app framework (Flutter/React Native)
+- [ ] Set up development environment
+- [ ] Connect to MQTT broker from app
+- [ ] Display incoming call notifications
+- [ ] Implement "Answer" button
+- [ ] Send audio/text reply to kid device
+- [ ] Add basic UI for active call
+- [ ] Test end-to-end: kid device → relay → MQTT → app
+
+*** Success Criteria
+- ✓ App receives call notifications from kid device
+- ✓ Parent can answer call
+- ✓ Parent can talk back to kid
+- ✓ Basic call flow works end-to-end
+
+** Phase 7: GPS Location Tracking (1 weekend)
+
+*** Goal
+Add GPS module to kid's device and send location data.
+
+*** Tasks
+- [ ] Research and order GPS module (NEO-6M or NEO-7M)
+- [ ] Wire GPS module to kid's board (UART pins)
+- [ ] Install GPS library (TinyGPS++)
+- [ ] Test GPS module - get first fix
+- [ ] Display GPS coordinates on OLED
+- [ ] Test GPS accuracy outdoors
+- [ ] Format GPS data for LoRa transmission
+- [ ] Send location with "I'm okay" messages
+- [ ] Display location on parent app map
+- [ ] Test GPS accuracy while moving
+
+*** Success Criteria
+- ✓ GPS gets fix outdoors within 60 seconds
+- ✓ GPS coordinates accurate to within 5-10 meters
+- ✓ Location transmits successfully over LoRa
+- ✓ Parent app displays kid's location on map
+- ✓ Understand GPS limitations (indoor, fix time)
+
+** Phase 8: Voice Command Recognition (1 weekend)
+
+*** Goal
+Add keyword detection for "Call Dad", "Call Mom", etc.
+
+*** Tasks
+- [ ] Research voice recognition options (local processing)
+- [ ] Choose library/approach (edge impulse, TensorFlow Lite, etc.)
+- [ ] Record training data for keywords
+- [ ] Train voice recognition model
+- [ ] Integrate model into ESP32
+- [ ] Test keyword detection accuracy
+- [ ] Implement button + voice activation flow
+- [ ] Add beep feedback for recognized commands
+- [ ] Handle recognition errors gracefully
+
+*** Success Criteria
+- ✓ Can recognize "Call Dad", "Call Mom", "I'm okay"
+- ✓ Recognition accuracy >80% in quiet environment
+- ✓ Fails gracefully with clear feedback
+- ✓ Button press activates voice listening
+
+** Phase 9: Wristwatch Hardware v1 (1-2 weekends)
+
+*** Goal
+Design and 3D print first wearable prototype.
+
+*** Tasks
+- [ ] Measure all components (board, battery, mic, speaker)
+- [ ] Design case in CAD (FreeCAD/Fusion360)
+- [ ] Design wrist strap attachment
+- [ ] 3D print first prototype case
+- [ ] Test component fit
+- [ ] Iterate on design (2-3 prints likely)
+- [ ] Design button mechanism (flip cover)
+- [ ] Test wearability and comfort
+- [ ] Get feedback from test user (kid)
+
+*** Success Criteria
+- ✓ All components fit inside case
+- ✓ Comfortable to wear for 1+ hour
+- ✓ Button accessible and easy to use
+- ✓ Looks kid-friendly
+
+** Phase 10: Power Management (1 weekend)
+
+*** Goal
+Optimize battery life and add charging circuit.
+
+*** Tasks
+- [ ] Measure current draw in different modes
+- [ ] Implement deep sleep when idle
+- [ ] Wake on button press
+- [ ] Add USB charging circuit (TP4056)
+- [ ] Wire battery to charging circuit
+- [ ] Test charging functionality
+- [ ] Implement battery level monitoring
+- [ ] Add low battery warning (beeps)
+- [ ] Test real-world battery duration
+- [ ] Optimize for 4-6 hour target
+
+*** Success Criteria
+- ✓ Device lasts 4-6 hours with normal use
+- ✓ USB charging works reliably
+- ✓ Battery level displayed/reported
+- ✓ Low battery warning works
+
+** Phase 11: Emergency Features (1 weekend)
+
+*** Goal
+Implement 5-second hold emergency broadcast and alerts.
+
+*** Tasks
+- [ ] Add buzzer/loud speaker for emergency alert
+- [ ] Implement 5-second button hold detection
+- [ ] Create emergency message format
+- [ ] Broadcast to all parent devices
+- [ ] Add GPS location to emergency message
+- [ ] Test multi-parent alert delivery
+- [ ] Add emergency indicator in parent app
+- [ ] Test emergency flow end-to-end
+
+*** Success Criteria
+- ✓ 5-second hold triggers emergency
+- ✓ All parent devices receive alert
+- ✓ Emergency includes location
+- ✓ Parent app shows clear emergency notification
+
+** Phase 12: Waterproofing & Durability (1-2 weekends)
+
+*** Goal
+Make device IP67 rated and kid-proof.
+
+*** Tasks
+- [ ] Order O-ring cord (2mm silicone)
+- [ ] Design O-ring groove in case
+- [ ] Add screw holes for lid (M1.4 glasses screws)
+- [ ] 3D print waterproof case version
+- [ ] Install O-ring
+- [ ] Test water resistance (submersion test)
+- [ ] Perform drop tests from 1m height
+- [ ] Test button functionality when wet
+- [ ] Add protective coating to electronics
+- [ ] Final durability testing
+
+*** Success Criteria
+- ✓ IP67 rated (survives 30min at 1m depth)
+- ✓ Survives multiple 1m drops
+- ✓ Button works when wet
+- ✓ Case can be opened for battery swap
+
+** Phase 13: App Polish & Extra Features (1-2 weekends)
+
+*** Goal
+Add voice-to-text, custom ringtones, safe zones, battery alerts.
+
+*** Tasks
+- [ ] Implement voice-to-text transcription
+- [ ] Add custom ringtone selection
+- [ ] Implement geofence/safe zone alerts
+- [ ] Add battery level monitoring in app
+- [ ] Create contact management (Dad, Mom, Coach, etc.)
+- [ ] Add call history
+- [ ] Implement notification settings
+- [ ] Polish UI/UX
+- [ ] Add onboarding tutorial
+- [ ] Beta test with real users
+
+*** Success Criteria
+- ✓ All features working smoothly
+- ✓ App is intuitive to use
+- ✓ Beta testers give positive feedback
+- ✓ Ready for production use

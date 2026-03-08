@@ -1,0 +1,2 @@
+source /home/trentoo/projects/pocket-ranger/test-ssd1306/build/bootloader/gdbinit/symbols
+source /home/trentoo/projects/pocket-ranger/test-ssd1306/build/bootloader/gdbinit/connect

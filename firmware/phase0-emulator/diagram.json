@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "author": "Pocket Ranger Team",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ssd1306",
+      "id": "oled1",
+      "top": -100,
+      "left": 150,
+      "attrs": {
+        "i2cAddress": "0x3C"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_up",
+      "top": 50,
+      "left": 300,
+      "attrs": {
+        "color": "blue",
+        "label": "UP"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_down",
+      "top": 120,
+      "left": 300,
+      "attrs": {
+        "color": "blue",
+        "label": "DOWN"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_select",
+      "top": 190,
+      "left": 300,
+      "attrs": {
+        "color": "green",
+        "label": "SELECT"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      ""
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      ""
+    ],
+    [
+      "oled1:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled1:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "oled1:SDA",
+      "esp:D21",
+      "green",
+      []
+    ],
+    [
+      "oled1:SCL",
+      "esp:D22",
+      "yellow",
+      []
+    ],
+    [
+      "btn_up:1.l",
+      "esp:D25",
+      "blue",
+      []
+    ],
+    [
+      "btn_up:1.r",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "btn_down:1.l",
+      "esp:D26",
+      "blue",
+      []
+    ],
+    [
+      "btn_down:1.r",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "btn_select:1.l",
+      "esp:D27",
+      "green",
+      []
+    ],
+    [
+      "btn_select:1.r",
+      "esp:GND.2",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

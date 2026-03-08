@@ -1,0 +1,13 @@
+# Target labels
+ bootloader
+# Source files and their labels
+/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/CMakeFiles/bootloader
+/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/CMakeFiles/bootloader.rule
+/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/CMakeFiles/bootloader-complete.rule
+/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+/home/trentoo/projects/pocket-ranger/pocket-ranger-espidf/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule
