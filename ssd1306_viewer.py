@@ -149,18 +149,22 @@ def draw_oled_display(screen, fb_data, x_offset, y_offset):
                     )
                     pygame.draw.rect(screen, WHITE, pixel_rect)
 
-def draw_wire_jump(screen, x, y, direction='vertical', color=(100, 150, 255), jump_size=8):
+def draw_wire_jump(screen, x, y, direction='vertical', color=(100, 150, 255), jump_size=10):
     """Draw a wire jump arc to indicate non-connected crossing wires"""
     if direction == 'vertical':
         # Draw arc going right (wire going up/down jumps over horizontal wire)
-        pygame.draw.arc(screen, color,
-                       pygame.Rect(x - jump_size//2, y - jump_size//2, jump_size, jump_size),
-                       -3.14159/2, 3.14159/2, 2)  # Right-facing arc
+        # Draw thicker arc for visibility
+        for offset in range(3):
+            pygame.draw.arc(screen, color,
+                           pygame.Rect(x - jump_size//2 - offset, y - jump_size//2, jump_size + offset*2, jump_size),
+                           -3.14159/2, 3.14159/2, 2)  # Right-facing arc
     else:  # horizontal
         # Draw arc going up (wire going left/right jumps over vertical wire)
-        pygame.draw.arc(screen, color,
-                       pygame.Rect(x - jump_size//2, y - jump_size//2, jump_size, jump_size),
-                       0, 3.14159, 2)  # Top-facing arc
+        # Draw thicker arc for visibility
+        for offset in range(3):
+            pygame.draw.arc(screen, color,
+                           pygame.Rect(x - jump_size//2, y - jump_size//2 - offset, jump_size, jump_size + offset*2),
+                           0, 3.14159, 2)  # Top-facing arc
 
 def draw_gpio_wiring(screen, center_x, y_offset, buttons):
     """Draw ESP32-WROOM-32 module pin diagram with dual-row layout"""
@@ -182,7 +186,7 @@ def draw_gpio_wiring(screen, center_x, y_offset, buttons):
     y_offset += 25
 
     # Heltec WiFi Kit 32 board (horizontal orientation - pins on top and bottom)
-    module_width = 720  # Wide for horizontal layout, fits in 1000px window
+    module_width = 600  # Narrower to give wire routing space on sides
     module_height = 100  # Short height since pins go horizontal
     module_x = center_x - module_width // 2
     module_y = y_offset
@@ -213,8 +217,8 @@ def draw_gpio_wiring(screen, center_x, y_offset, buttons):
         "EN", "3V3", "GND"
     ]
 
-    pin_spacing = 36  # Horizontal spacing between pins
-    pin_start_x = module_x + 30
+    pin_spacing = 30  # Horizontal spacing between pins (reduced for narrower board)
+    pin_start_x = module_x + 20  # Start pins closer to edge
     pin_size = 5  # Pin circle size
 
     # Draw top row pins (left side pins rotated 90°)
@@ -332,12 +336,13 @@ def draw_gpio_wiring(screen, center_x, y_offset, buttons):
 
         # Draw ground vertical wire with jumps
         prev_y = gnd_y
+        jump_gap = 6  # Gap before/after jump arc
         for cross_y in sorted(gnd_vertical_crossings):
             # Draw up to crossing
-            pygame.draw.line(screen, gnd_wire_color, (rail_center_x, prev_y), (rail_center_x, cross_y - 4), 3)
-            # Draw jump arc
-            draw_wire_jump(screen, rail_center_x, cross_y, 'vertical', gnd_wire_color, 8)
-            prev_y = cross_y + 4
+            pygame.draw.line(screen, gnd_wire_color, (rail_center_x, prev_y), (rail_center_x, cross_y - jump_gap), 3)
+            # Draw jump arc (larger and more visible)
+            draw_wire_jump(screen, rail_center_x, cross_y, 'vertical', gnd_wire_color, 12)
+            prev_y = cross_y + jump_gap
         # Draw remaining vertical segment
         pygame.draw.line(screen, gnd_wire_color, (rail_center_x, prev_y), (rail_center_x, gnd_pin_y - 30), 3)
 
@@ -345,10 +350,10 @@ def draw_gpio_wiring(screen, center_x, y_offset, buttons):
         prev_x = rail_center_x
         for cross_x, cross_y in sorted(gnd_horizontal_crossings):
             # Draw to crossing
-            pygame.draw.line(screen, gnd_wire_color, (prev_x, gnd_pin_y - 30), (cross_x - 4, gnd_pin_y - 30), 3)
-            # Draw jump arc
-            draw_wire_jump(screen, cross_x, gnd_pin_y - 30, 'horizontal', gnd_wire_color, 8)
-            prev_x = cross_x + 4
+            pygame.draw.line(screen, gnd_wire_color, (prev_x, gnd_pin_y - 30), (cross_x - jump_gap, gnd_pin_y - 30), 3)
+            # Draw jump arc (larger and more visible)
+            draw_wire_jump(screen, cross_x, gnd_pin_y - 30, 'horizontal', gnd_wire_color, 12)
+            prev_x = cross_x + jump_gap
         # Draw remaining horizontal segment to GND pin
         pygame.draw.line(screen, gnd_wire_color, (prev_x, gnd_pin_y - 30), (gnd_pin_x, gnd_pin_y - 30), 3)
 
@@ -429,15 +434,15 @@ def main():
     oled_y = 70
 
     # Calculate vertical layout for better centering
-    # Components: Title(~50px) + OLED(384px) + Gap(25px) + Wiring(160px) + Gap(20px) + Buttons(80px) + Instructions(50px) = ~769px
+    # Components: Title(~50px) + OLED(384px) + Gap(35px) + Wiring(160px) + Gap(30px) + Buttons(80px) + Instructions(50px) = ~789px
     # Center this in 850px window with balanced spacing
 
     # Wiring diagram positioned right after OLED
-    wiring_gap = 25
+    wiring_gap = 35  # Increased gap between OLED and wiring
     wiring_height = 160  # Compact height for horizontal pin layout
 
     # Buttons positioned after wiring with small gap
-    button_gap = 20
+    button_gap = 30  # Increased gap between wiring and buttons
     button_width = 150
     button_height = 80
     button_spacing = 50
