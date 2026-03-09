@@ -32,9 +32,9 @@ OLED_WIDTH = 128
 OLED_HEIGHT = 64
 OLED_SCALE = 6  # Scale up the OLED display
 
-# Window dimensions
-WINDOW_WIDTH = 1600  # Wider to fit both child and parent units
-WINDOW_HEIGHT = 900  # Reduced with horizontal pin layout
+# Window dimensions - optimized for single unit display
+WINDOW_WIDTH = 1000  # Appropriate width for single display with wiring
+WINDOW_HEIGHT = 850  # Compact height for horizontal pin layout
 
 # Colors
 BLACK = (0, 0, 0)
@@ -78,9 +78,20 @@ class Button:
 
 def init_display():
     pygame.init()
-    # Use RESIZABLE flag so tiling WMs can manage the window properly
+    # Use RESIZABLE for tiling WM compatibility, but we'll maintain aspect ratio in drawing
     screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.RESIZABLE)
     pygame.display.set_caption("Pocket Ranger - Interactive Display")
+
+    # Set window size hints for X11 (prevents excessive resizing)
+    try:
+        from pygame import display
+        import os
+        if os.environ.get('DISPLAY'):
+            # Suggest preferred size to window manager
+            display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.RESIZABLE)
+    except:
+        pass
+
     return screen
 
 def read_framebuffer(path="/tmp/ssd1306_fb"):
@@ -171,7 +182,7 @@ def draw_gpio_wiring(screen, center_x, y_offset, buttons):
     y_offset += 25
 
     # Heltec WiFi Kit 32 board (horizontal orientation - pins on top and bottom)
-    module_width = 800  # Wide for horizontal layout
+    module_width = 720  # Wide for horizontal layout, fits in 1000px window
     module_height = 100  # Short height since pins go horizontal
     module_x = center_x - module_width // 2
     module_y = y_offset
@@ -418,12 +429,12 @@ def main():
     oled_y = 70
 
     # Calculate vertical layout for better centering
-    # Components: Title(~50px) + OLED(384px) + Gap(30px) + Wiring(180px) + Gap(20px) + Buttons(80px) + Instructions(50px) = ~794px
-    # Center this in 900px window: start_y = (900 - 794) / 2 = ~53px, but we want title at top
+    # Components: Title(~50px) + OLED(384px) + Gap(25px) + Wiring(160px) + Gap(20px) + Buttons(80px) + Instructions(50px) = ~769px
+    # Center this in 850px window with balanced spacing
 
     # Wiring diagram positioned right after OLED
-    wiring_gap = 30
-    wiring_height = 180  # Estimated height for horizontal pin layout
+    wiring_gap = 25
+    wiring_height = 160  # Compact height for horizontal pin layout
 
     # Buttons positioned after wiring with small gap
     button_gap = 20
@@ -472,6 +483,9 @@ def main():
         current_time = time.time()
         mouse_pos = pygame.mouse.get_pos()
 
+        # Get actual window dimensions (may change with tiling WM)
+        actual_width, actual_height = screen.get_size()
+
         # Update FPS
         frame_count += 1
         if current_time - fps_update_time >= 1.0:
@@ -486,6 +500,9 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            elif event.type == pygame.VIDEORESIZE:
+                # Handle window resize from tiling WM
+                screen = pygame.display.set_mode((event.w, event.h), pygame.RESIZABLE)
             elif event.type == pygame.KEYDOWN:
                 if event.key in (pygame.K_ESCAPE, pygame.K_q):
                     running = False
@@ -509,9 +526,9 @@ def main():
         # Clear screen
         screen.fill(DARK_GRAY)
 
-        # Draw title
+        # Draw title (use actual window width for centering)
         title = title_font.render("Pocket Ranger Emulator", True, WHITE)
-        title_rect = title.get_rect(center=(WINDOW_WIDTH // 2, 30))
+        title_rect = title.get_rect(center=(actual_width // 2, 30))
         screen.blit(title, title_rect)
 
         # Read and draw OLED display
@@ -534,8 +551,8 @@ def main():
 
         draw_oled_display(screen, fb, oled_x, oled_y)
 
-        # Draw GPIO wiring diagram (between display and buttons)
-        wiring_center_x = WINDOW_WIDTH // 2
+        # Draw GPIO wiring diagram (between display and buttons, use actual width)
+        wiring_center_x = actual_width // 2
         wiring_y = oled_y + OLED_HEIGHT * OLED_SCALE + wiring_gap
         draw_gpio_wiring(screen, wiring_center_x, wiring_y, buttons)
 
@@ -552,7 +569,7 @@ def main():
         inst_y = button_y + button_height + 30
         for i, inst in enumerate(instructions):
             inst_surf = inst_font.render(inst, True, GRAY)
-            inst_rect = inst_surf.get_rect(center=(WINDOW_WIDTH // 2, inst_y + i * 25))
+            inst_rect = inst_surf.get_rect(center=(actual_width // 2, inst_y + i * 25))
             screen.blit(inst_surf, inst_rect)
 
         # Debug panel hidden (can be enabled for troubleshooting if needed)
