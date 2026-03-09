@@ -138,6 +138,19 @@ def draw_oled_display(screen, fb_data, x_offset, y_offset):
                     )
                     pygame.draw.rect(screen, WHITE, pixel_rect)
 
+def draw_wire_jump(screen, x, y, direction='vertical', color=(100, 150, 255), jump_size=8):
+    """Draw a wire jump arc to indicate non-connected crossing wires"""
+    if direction == 'vertical':
+        # Draw arc going right (wire going up/down jumps over horizontal wire)
+        pygame.draw.arc(screen, color,
+                       pygame.Rect(x - jump_size//2, y - jump_size//2, jump_size, jump_size),
+                       -3.14159/2, 3.14159/2, 2)  # Right-facing arc
+    else:  # horizontal
+        # Draw arc going up (wire going left/right jumps over vertical wire)
+        pygame.draw.arc(screen, color,
+                       pygame.Rect(x - jump_size//2, y - jump_size//2, jump_size, jump_size),
+                       0, 3.14159, 2)  # Top-facing arc
+
 def draw_gpio_wiring(screen, center_x, y_offset, buttons):
     """Draw ESP32-WROOM-32 module pin diagram with dual-row layout"""
     tiny_font = pygame.font.Font(None, 14)
@@ -278,14 +291,56 @@ def draw_gpio_wiring(screen, center_x, y_offset, buttons):
         gnd_pin_x = pin_start_x + gnd_pin_index * pin_spacing
         gnd_pin_y = module_y  # Top row
 
-        # Draw ground return wire (gray color)
+        # Draw ground return wire (gray color) with jumps where it crosses signal wires
         gnd_wire_color = (150, 150, 150)
         # From center of ground rail, go up
         rail_center_x = (gnd_start_x + gnd_end_x) // 2
-        # Go straight up to GND pin level
-        pygame.draw.line(screen, gnd_wire_color, (rail_center_x, gnd_y), (rail_center_x, gnd_pin_y - 30), 3)
-        # Go horizontally to GND pin
-        pygame.draw.line(screen, gnd_wire_color, (rail_center_x, gnd_pin_y - 30), (gnd_pin_x, gnd_pin_y - 30), 3)
+
+        # Collect crossing points for wire jumps
+        gnd_vertical_crossings = []  # Where ground vertical wire crosses signal horizontal wires
+        gnd_horizontal_crossings = []  # Where ground horizontal wire crosses signal vertical wires
+
+        # Check crossings with signal wires
+        for button in buttons:
+            if button.gpio_pin in gpio_pin_mapping:
+                config = gpio_pin_mapping[button.gpio_pin]
+                pin_x = pin_start_x + config["pin_index"] * pin_spacing
+                button_center_x = button.rect.x + button.rect.width // 2
+                intermediate_y = module_y + module_height + 20 + config["wire_offset"]
+
+                # Check if ground vertical wire crosses this signal's horizontal segment
+                if min(pin_x, button_center_x) <= rail_center_x <= max(pin_x, button_center_x):
+                    gnd_vertical_crossings.append(intermediate_y)
+
+                # Check if ground horizontal wire crosses signal's vertical down-to-button segment
+                horizontal_y = gnd_pin_y - 30
+                if button_center_x != rail_center_x:  # Not the same vertical line
+                    if min(rail_center_x, gnd_pin_x) <= button_center_x <= max(rail_center_x, gnd_pin_x):
+                        if intermediate_y <= horizontal_y <= button.rect.y:
+                            gnd_horizontal_crossings.append((button_center_x, horizontal_y))
+
+        # Draw ground vertical wire with jumps
+        prev_y = gnd_y
+        for cross_y in sorted(gnd_vertical_crossings):
+            # Draw up to crossing
+            pygame.draw.line(screen, gnd_wire_color, (rail_center_x, prev_y), (rail_center_x, cross_y - 4), 3)
+            # Draw jump arc
+            draw_wire_jump(screen, rail_center_x, cross_y, 'vertical', gnd_wire_color, 8)
+            prev_y = cross_y + 4
+        # Draw remaining vertical segment
+        pygame.draw.line(screen, gnd_wire_color, (rail_center_x, prev_y), (rail_center_x, gnd_pin_y - 30), 3)
+
+        # Draw ground horizontal wire with jumps
+        prev_x = rail_center_x
+        for cross_x, cross_y in sorted(gnd_horizontal_crossings):
+            # Draw to crossing
+            pygame.draw.line(screen, gnd_wire_color, (prev_x, gnd_pin_y - 30), (cross_x - 4, gnd_pin_y - 30), 3)
+            # Draw jump arc
+            draw_wire_jump(screen, cross_x, gnd_pin_y - 30, 'horizontal', gnd_wire_color, 8)
+            prev_x = cross_x + 4
+        # Draw remaining horizontal segment to GND pin
+        pygame.draw.line(screen, gnd_wire_color, (prev_x, gnd_pin_y - 30), (gnd_pin_x, gnd_pin_y - 30), 3)
+
         # Connect up to GND pin
         pygame.draw.line(screen, gnd_wire_color, (gnd_pin_x, gnd_pin_y - 30), (gnd_pin_x, gnd_pin_y), 3)
 
@@ -360,14 +415,22 @@ def main():
 
     # Calculate OLED display position (centered in top portion)
     oled_x = (WINDOW_WIDTH - OLED_WIDTH * OLED_SCALE) // 2
-    oled_y = 80
+    oled_y = 70
 
-    # Create buttons below the wiring diagram
-    # Space for: OLED (64*6=384px) + wiring diagram (~400px) + gap
-    button_y = oled_y + OLED_HEIGHT * OLED_SCALE + 300  # Adjusted for horizontal pin layout
+    # Calculate vertical layout for better centering
+    # Components: Title(~50px) + OLED(384px) + Gap(30px) + Wiring(180px) + Gap(20px) + Buttons(80px) + Instructions(50px) = ~794px
+    # Center this in 900px window: start_y = (900 - 794) / 2 = ~53px, but we want title at top
+
+    # Wiring diagram positioned right after OLED
+    wiring_gap = 30
+    wiring_height = 180  # Estimated height for horizontal pin layout
+
+    # Buttons positioned after wiring with small gap
+    button_gap = 20
     button_width = 150
     button_height = 80
     button_spacing = 50
+    button_y = oled_y + OLED_HEIGHT * OLED_SCALE + wiring_gap + wiring_height + button_gap
 
     total_button_width = 3 * button_width + 2 * button_spacing
     button_start_x = (WINDOW_WIDTH - total_button_width) // 2
@@ -473,7 +536,7 @@ def main():
 
         # Draw GPIO wiring diagram (between display and buttons)
         wiring_center_x = WINDOW_WIDTH // 2
-        wiring_y = oled_y + OLED_HEIGHT * OLED_SCALE + 40
+        wiring_y = oled_y + OLED_HEIGHT * OLED_SCALE + wiring_gap
         draw_gpio_wiring(screen, wiring_center_x, wiring_y, buttons)
 
         # Draw buttons
