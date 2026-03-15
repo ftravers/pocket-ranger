@@ -31,7 +31,7 @@ Successfully added **ASCII art visualization** to see the Pocket Ranger display 
 ✅ Menu system with 4 items (Call Dad, Call Mom, I'm Okay, Settings)
 ✅ Status bar with battery and signal indicators
 ✅ ASCII art visualization displays in terminal
-✅ Button framework in place (GPIO 25/26/27)
+✅ Button framework in place (GPIO 5/6/7 - updated for ESP32-S3)
 
 ### Display Output
 The terminal now shows a beautiful ASCII art rendering:
@@ -133,9 +133,9 @@ All changes are in the working directory and compiled into the flash image.
 - **Visualization**: Full ASCII rendering in terminal
 
 ### Button Configuration
-- **UP**: GPIO 25
-- **DOWN**: GPIO 26
-- **SELECT**: GPIO 27
+- **UP**: GPIO 5 (J3 pin 16) - *was GPIO 25 (invalid for ESP32-S3!)*
+- **DOWN**: GPIO 6 (J3 pin 17) - *was GPIO 26*
+- **SELECT**: GPIO 7 (J3 pin 18) - *was GPIO 27 (invalid for ESP32-S3!)*
 - **Debounce**: 50ms
 - **Note**: Currently simulated in code, not yet interactive in QEMU
 

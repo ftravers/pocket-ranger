@@ -1,0 +1,104 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pocket-ranger
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pocket-ranger-server
+  namespace: pocket-ranger
+  labels:
+    app: pocket-ranger-server
+spec:
+  selector:
+    app: pocket-ranger-server
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pocket-ranger-server
+  namespace: pocket-ranger
+  labels:
+    app: pocket-ranger-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pocket-ranger-server
+  template:
+    metadata:
+      labels:
+        app: pocket-ranger-server
+    spec:
+      containers:
+        - name: pocket-ranger-server
+          image: ghcr.io/YOURUSERNAME/pocket-ranger-server:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+          resources:
+            limits:
+              cpu: "100m"
+              memory: "50Mi"
+            requests:
+              cpu: "10m"
+              memory: "20Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+      # If using private registry (GitHub Container Registry)
+      # imagePullSecrets:
+      #   - name: ghcr-secret
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pocket-ranger-ingress
+  namespace: pocket-ranger
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    # WebSocket support
+    nginx.ingress.kubernetes.io/websocket-services: pocket-ranger-server
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - bcpropertyrights.ca
+      secretName: pocket-ranger-tls
+  rules:
+    - host: bcpropertyrights.ca
+      http:
+        paths:
+          - path: /pocket-ranger-signals(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: pocket-ranger-server
+                port:
+                  number: 8080

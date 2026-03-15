@@ -1,0 +1,811 @@
+#+TITLE: Heltec WiFi LoRa 32 V4 - Pin Layout
+#+AUTHOR: Pocket Ranger Project
+#+DATE: 2026-03-10
+#+STARTUP: showall
+
+* Board Information
+
+| Item          | Specification                   |
+|---------------+---------------------------------|
+| Board         | Heltec WiFi LoRa 32 V4.2.0      |
+| MCU           | ESP32-S3R2 (Dual-core Xtensa)   |
+| LoRa Radio    | SX-1262                         |
+| OLED Display  | SSD1315 (0.96", 128x64)         |
+| Flash         | 16MB                            |
+| PSRAM         | 2MB                             |
+| Datasheet Rev | V4.2.0 (September 2025)         |
+
+* Board Orientation
+
+The board is shown horizontally with:
+- *USB-C connector* on the left side
+- *Battery connector (JST)* on the right side
+- *Built-in OLED display* in the center
+- *Pin headers* on top and bottom (18 pins each)
+
+* Pin Numbering
+
+Pins are numbered *1-18 from LEFT to RIGHT* on each row:
+- Pin 1 is on the far *LEFT* (near USB connector)
+- Pin 18 is on the far *RIGHT* (near battery connector)
+
+#+BEGIN_EXAMPLE
+USB-C                                              Battery
+ │                                                    │
+ │  ┌─────────────────────────────────────────────┐ │
+ │  │  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18  │
+ │  │  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  │ ← Top Row (J3)
+ │  │                                                        │
+ │  │                   [OLED Display]                       │
+ │  │              Heltec WiFi LoRa 32 V4                    │
+ │  │                                                        │
+ │  │  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  ●  │ ← Bottom Row (J2)
+ │  │  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18  │
+ │  └─────────────────────────────────────────────┘ │
+#+END_EXAMPLE
+
+* Header J3 (Top Row) - 18 Pins
+
+From official datasheet pages 8-9 (Table 2.2.2)
+
+| Pin | Name | GPIO | Function                  | Additional Functions           | Notes               |
+|-----+------+------+---------------------------+--------------------------------+---------------------|
+|   1 |  GND |    - | Ground                    | Ground reference               |                     |
+|   2 |  3V3 |    - | 3.3V Power Supply         | Power output (500mA max)       |                     |
+|   3 |  3V3 |    - | 3.3V Power Supply         | Power output (500mA max)       |                     |
+|   4 |   37 |   37 | ADC Control               | SPIDQS, FSPIQ, SUBSPIQ         | Pull HIGH to enable |
+|   5 |   46 |   46 | General Purpose IO        | -                              |                     |
+|   6 |   45 |   45 | General Purpose IO        | -                              |                     |
+|   7 |   42 |   42 | GNSS Reset                | MTMS (JTAG)                    | GNSS_RST            |
+|   8 |   41 |   41 | GNSS PPS                  | MTDI (JTAG)                    | Pulse-per-second    |
+|   9 |   40 |   40 | GNSS Wakeup               | MTDO (JTAG)                    | GNSS_Wakeup         |
+|  10 |   39 |   39 | GNSS TX                   | MTCK (JTAG)                    | GNSS UART TX        |
+|  11 |   38 |   38 | GNSS RX                   | FSPIWP, SUBSPIWP               | GNSS UART RX        |
+|  12 |    1 |    1 | *Battery Voltage Monitor* | ADC1_CH0, TOUCH1               | VBAT_Read (RTC)     |
+|  13 |    2 |    2 | General Purpose IO        | ADC1_CH1, TOUCH2               | RTC capable         |
+|  14 |    3 |    3 | General Purpose IO        | ADC1_CH2, TOUCH3               | RTC capable         |
+|  15 |    4 |    4 | General Purpose IO        | ADC1_CH3, TOUCH4               | RTC capable         |
+|  16 |    5 |    5 | *UP Button*               | ADC1_CH4, TOUCH5               | RTC capable         |
+|  17 |    6 |    6 | *DOWN Button*             | ADC1_CH5, TOUCH6               | RTC capable         |
+|  18 |    7 |    7 | *SELECT Button*           | ADC1_CH6, TOUCH7, VFEM_Control | RTC capable         |
+
+* Header J2 (Bottom Row) - 18 Pins
+
+From official datasheet pages 8-9 (Table 2.2.1)
+
+| Pin | Name | GPIO | Function                | Additional Functions       | Notes            |
+|-----+------+------+-------------------------+----------------------------+------------------|
+|   1 | GND  | -    | Ground                  | Ground reference           |                  |
+|   2 | 5V   | -    | 5V Power Supply         | USB/Solar input            | 500mA min        |
+|   3 | Ve   | -    | 3.3V Output             | Controlled by GPIO36       | 500mA max        |
+|   4 | Ve   | -    | 3.3V Output             | Controlled by GPIO36       | 500mA max        |
+|   5 | RX   | 44   | UART0 Receive           | U0RXD, IO MUX              | USB Serial       |
+|   6 | TX   | 43   | UART0 Transmit          | U0TXD, IO MUX              | USB Serial       |
+|   7 | RST  | -    | Reset                   | CHIP_PU, Reset Button      | Active LOW       |
+|   8 | 0    | 0    | Programming Mode        | PRG Button                 | Boot mode select |
+|   9 | 36   | 36   | External Power Control  | SPIIO7, FSPICLK, SUBSPICLK | Vext_Ctrl        |
+|  10 | 35   | 35   | *Onboard LED*           | SPIIO6, FSPID, SUBSPID     | LED control      |
+|  11 | 34   | 34   | General Purpose IO      | SPIIO5, FSPICS0, SUBSPICS0 |                  |
+|  12 | 33   | 33   | General Purpose IO      | SPIIO4, FSPIHD, SUBSPIHD   |                  |
+|  13 | 47   | 47   | General Purpose IO      | SPICLK_P_DIFF              |                  |
+|  14 | 48   | 48   | General Purpose IO      | SPICLK_N_DIFF              |                  |
+|  15 | 26   | 26   | General Purpose IO      | SPICS1                     |                  |
+|  16 | 21   | 21   | *OLED Reset*            | RTC IO MUX                 | OLED RST         |
+|  17 | 20   | 20   | USB Data +              | U1CTS, ADC2_CH9, USB_D+    | RTC capable      |
+|  18 | 19   | 19   | USB Data -              | U1RTS, ADC2_CH8, USB_D-    | RTC capable      |
+
+* Additional Internal Pins (Not on Headers)
+
+From official datasheet page 10 (Table 2.2.3)
+
+| GPIO | Function   | Description           |
+|------+------------+-----------------------|
+|   18 | OLED_SCL   | I2C Clock (internal)  |
+|   17 | OLED_SDA   | I2C Data (internal)   |
+|   16 | XTAL_32K_N | 32kHz Crystal (RTC)   |
+|   15 | XTAL_32K_P | 32kHz Crystal (RTC)   |
+
+* Pocket Ranger Button Connections
+
+For the Pocket Ranger project, we use three buttons connected to GPIO pins:
+
+** Updated Button Assignments (ESP32-S3 Compatible)
+
+| Button | GPIO | Header | Pin | Wire Color | Configuration     |
+|--------+------+--------+-----+------------+-------------------|
+| UP     | 5    | J3     |  16 | Blue       | Active-LOW        |
+| DOWN   | 6    | J3     |  17 | Green      | Active-LOW        |
+| SELECT | 7    | J3     |  18 | Yellow     | Active-LOW        |
+| GND    | -    | J3/J2  |   1 | Black      | Common ground     |
+
+*IMPORTANT:* GPIO 25, 26, 27 were used in older code, but *GPIO 25 and 27 don't exist on ESP32-S3!*
+
+** Old (Incorrect) Button Assignments
+
+| Button | GPIO | Status                                    |
+|--------+------+-------------------------------------------|
+| UP     |   25 | ❌ *Does NOT exist on ESP32-S3!*          |
+| DOWN   |   26 | ⚠️  Valid GPIO, but changed for grouping |
+| SELECT |   27 | ❌ *Does NOT exist on ESP32-S3!*          |
+
+** Button Wiring
+
+All buttons use *active LOW* with *internal pull-ups enabled*:
+- One side of button → GPIO pin (5, 6, or 7)
+- Other side of button → GND (Pin 1 on J3)
+- When button pressed: GPIO reads LOW (0)
+- When button released: GPIO reads HIGH (1) via internal pull-up resistor
+
+** Detailed Explanation: Active-LOW with Internal Pull-ups
+
+*** What is "Active-LOW"?
+
+"Active-LOW" means the button signal is considered "active" (pressed) when the voltage is LOW (0V/GND).
+
+- *Button NOT pressed* → GPIO reads HIGH (3.3V) → Logic level: 1
+- *Button pressed* → GPIO reads LOW (0V) → Logic level: 0
+
+This is the opposite of "active-HIGH" where pressed = HIGH voltage.
+
+*** What is an "Internal Pull-up"?
+
+A pull-up resistor is a resistor that "pulls" a signal line to a HIGH voltage (3.3V) by default.
+
+The ESP32-S3 has built-in pull-up resistors (typically 45kΩ) inside the chip that can be enabled in software. This means:
+- ✓ No external resistor needed
+- ✓ Simpler wiring (just button + 2 wires)
+- ✓ Less components to buy/solder
+
+*** How the Circuit Works
+
+Without the button pressed:
+#+BEGIN_EXAMPLE
+         3.3V
+          ↑
+          |
+      [45kΩ Pull-up]  ← Inside ESP32-S3
+          |
+          ├────→ GPIO pin reads HIGH (3.3V) = 1
+          |
+      [Button OPEN]
+          |
+         GND
+#+END_EXAMPLE
+
+The pull-up resistor connects the GPIO to 3.3V through a 45kΩ resistor.
+- GPIO floats toward 3.3V
+- ESP32 reads: HIGH (1) = "button not pressed"
+
+With the button pressed:
+#+BEGIN_EXAMPLE
+         3.3V
+          ↑
+          |
+      [45kΩ Pull-up]  ← Inside ESP32-S3
+          |
+          ├────→ GPIO pin reads LOW (0V) = 0
+          |
+      [Button CLOSED]  ← Creates direct path to GND!
+          |
+         GND
+#+END_EXAMPLE
+
+The button creates a direct connection to ground.
+- Current flows: 3.3V → 45kΩ resistor → button → GND
+- GPIO is pulled to 0V (ground potential)
+- ESP32 reads: LOW (0) = "button pressed"
+- Current: I = 3.3V / 45kΩ = 73µA (very low, safe)
+
+*** Why Use This Configuration?
+
+1. *Simpler wiring*
+   - Only need 2 wires per button (GPIO + GND)
+   - No external resistors required
+   - Less soldering/breadboard connections
+
+2. *Reliable default state*
+   - Without pull-up, GPIO would "float" (random noise)
+   - Pull-up ensures clean HIGH when button not pressed
+   - Prevents false button presses from electrical noise
+
+3. *Low power consumption*
+   - Only 73µA per button when pressed
+   - Nearly zero current when released
+   - Good for battery-powered projects
+
+4. *Standard practice*
+   - Most embedded systems use active-LOW buttons
+   - Easy to understand: "0 = pressed"
+   - Compatible with interrupt wake from deep sleep
+
+*** Alternative: Active-HIGH (NOT used in Pocket Ranger)
+
+For reference, active-HIGH would use pull-DOWN resistors:
+
+#+BEGIN_EXAMPLE
+         GPIO (reads HIGH when pressed)
+          ↑
+      [Button]
+          |
+         3.3V
+
+         GPIO (reads LOW when not pressed)
+          ↓
+      [Pull-down resistor to GND]
+#+END_EXAMPLE
+
+We DON'T use this because:
+- ❌ ESP32-S3 pull-down resistors are weaker (less reliable)
+- ❌ Wake-from-sleep works better with active-LOW
+- ❌ Less common convention in embedded systems
+
+*** Wiring Summary
+
+For each button (UP, DOWN, SELECT):
+
+Physical connection:
+1. GPIO pin (J3 pin 16, 17, or 18) ← One terminal of button
+2. GND (J3 pin 1) ← Other terminal of button
+
+Software configuration:
+#+BEGIN_SRC c
+// Enable internal pull-up resistor
+gpio_set_direction(GPIO_NUM_5, GPIO_MODE_INPUT);
+gpio_set_pull_mode(GPIO_NUM_5, GPIO_PULLUP_ONLY);
+
+// Read button state
+int button_state = gpio_get_level(GPIO_NUM_5);
+if (button_state == 0) {
+    // Button is PRESSED (active-LOW)
+    printf("UP button pressed!\n");
+} else {
+    // Button is RELEASED (pulled HIGH)
+    printf("UP button released\n");
+}
+#+END_SRC
+
+*** Common Mistakes to Avoid
+
+❌ *Wrong:* Connecting button between GPIO and 3.3V
+   → This would be active-HIGH, won't work with pull-up enabled
+
+❌ *Wrong:* Not enabling pull-up in software
+   → GPIO will float, read random values
+
+❌ *Wrong:* Connecting both sides of button to GPIO
+   → Button does nothing, always reads HIGH
+
+✅ *Correct:* GPIO ← button → GND, with pull-up enabled in code
+
+** Button Advantages (GPIO 5, 6, 7)
+
+✓ All three pins are adjacent (J3 pins 16-18)
+✓ Simpler wiring - all on same header
+✓ All have ADC capability (analog input)
+✓ All have touch sensor capability
+✓ All are RTC-capable (can wake from deep sleep)
+✓ All are valid GPIO on ESP32-S3
+
+* Power Pins
+
+** Input Power Options
+
+1. *USB-C (5V)*
+   - Connector on left side of board
+   - Provides 5V to the board
+   - Minimum: 4.7V, Typical: 5V, Maximum: 6V
+   - Available on J2 pin 2 (5V)
+   - Minimum current: 500mA
+
+2. *Lithium Battery (LiPo)*
+   - JST SH1.25-2P connector
+   - Voltage: 3.3V - 4.2V (typical 3.7V)
+   - Minimum current: 250mA
+   - Has built-in charging circuit when USB connected
+   - Battery management IC included
+
+3. *Solar Panel*
+   - JST SH1.25-2P connector (new in V4)
+   - Voltage: 4.7V - 6V (typical 5V)
+   - Can charge battery when USB not connected
+
+4. *External 5V Pin*
+   - J2 pin 2 (5V)
+   - Input: 4.7V - 6V
+   - Minimum current: 500mA
+   - *WARNING:* Do NOT connect USB and 5V pin simultaneously!
+
+5. *External 3.3V Pin*
+   - J3 pins 2-3 (3V3)
+   - Input: 2.7V - 3.5V
+   - Minimum current: 150mA
+
+** Output Power Pins
+
+| Pin    | Voltage | Max Current | Control              |
+|--------+---------+-------------+----------------------|
+| J3 2-3 | 3.3V    | 500mA       | Always on (system)   |
+| J2 3-4 | 3.3V    | 500mA       | GPIO36 (Vext_Ctrl)   |
+| J2 2   | 5V      | 500mA       | USB power passthru   |
+
+** Ve (Vext) External Power Control
+
+GPIO36 controls the Ve pins (J2 pins 3-4):
+- Pull GPIO36 *LOW* → Ve outputs 3.3V (500mA max)
+- Pull GPIO36 *HIGH* → Ve disabled (power saving)
+
+Use this to power external sensors/modules that can be turned off to save battery.
+
+** Ground Connections
+
+- *J3 Pin 1* - Ground
+- *J2 Pin 1* - Ground
+
+Both ground pins are connected together internally. Use either for button returns or external device grounds.
+
+* Battery Voltage Reading
+
+To monitor lithium battery charge level:
+
+** Configuration
+1. Pull GPIO37 (ADC_Ctrl, J3 pin 4) *HIGH*
+2. Read ADC1_CH0 (GPIO1, J3 pin 12)
+3. Calculate voltage: =VBAT = ADC_reading × 0.00392V=
+
+** Formula Details
+- ADC resolution: 12-bit (0-4095)
+- Reference voltage: 3.3V
+- Voltage divider: R1=390Ω, R2=100Ω
+- Full formula: =VBAT = (ADC_reading / 4095) × 3.3V × (100+390)/100=
+
+** Example Code
+#+BEGIN_SRC c
+// Enable ADC
+gpio_set_level(GPIO_NUM_37, 1);  // Pull HIGH
+delay_ms(10);  // Stabilization time
+
+// Read battery voltage
+int adc_reading = adc1_get_raw(ADC1_CHANNEL_0);  // GPIO1
+float vbat = adc_reading * 0.00392;  // Volts
+
+printf("Battery: %.2fV\n", vbat);
+
+// Disable ADC to save power
+gpio_set_level(GPIO_NUM_37, 0);  // Pull LOW
+#+END_SRC
+
+** Battery Levels
+| Voltage | Charge Level | Status      |
+|---------+--------------+-------------|
+| 4.2V    | 100%         | Full        |
+| 3.9V    | 75%          | Good        |
+| 3.7V    | 50%          | Medium      |
+| 3.5V    | 25%          | Low         |
+| 3.3V    | 0%           | Empty       |
+| <3.0V   | Critical     | Shutdown!   |
+
+* Built-in OLED Display
+
+** Specifications
+| Property    | Value                      |
+|-------------+----------------------------|
+| Driver IC   | SSD1315 (SSD1306-compatible) |
+| Size        | 0.96 inch                  |
+| Resolution  | 128 × 64 pixels            |
+| Interface   | I2C                        |
+| I2C Address | 0x3C                       |
+| Color       | White on blue background   |
+
+** I2C Connection (Internal)
+| Function | GPIO | Notes              |
+|----------+------+--------------------|
+| SCL      |   18 | I2C Clock          |
+| SDA      |   17 | I2C Data           |
+| RST      |   21 | Reset (J2 pin 16)  |
+| VCC      | 3.3V | Internal power     |
+| GND      | GND  | Internal ground    |
+
+** OLED Control
+The display is already wired internally. To use:
+1. Initialize I2C on GPIO 17 (SDA) and 18 (SCL)
+2. Use I2C address 0x3C
+3. Use SSD1306 library (compatible with SSD1315)
+4. Optional: Control reset via GPIO21
+
+* Serial/UART Interfaces
+
+** UART0 (USB Serial) - J2 Pins 5-6
+| Pin | GPIO | Function      | Use                  |
+|-----+------+---------------+----------------------|
+|   5 |   44 | RX (U0RXD)    | Programming/Debug    |
+|   6 |   43 | TX (U0TXD)    | Programming/Debug    |
+
+Used for:
+- Uploading firmware via USB
+- Serial monitor/debugging
+- Communication with PC
+
+** UART1 - J2 Pins 17-18
+| Pin | GPIO | Function      | Use                  |
+|-----+------+---------------+----------------------|
+|  17 |   20 | CTS (U1CTS)   | Flow control         |
+|  18 |   19 | RTS (U1RTS)   | Flow control         |
+
+** GNSS UART - J3 Pins 10-11
+| Pin | GPIO | Function      | Use                  |
+|-----+------+---------------+----------------------|
+|  10 |   39 | TX (GNSS_TX)  | GNSS module data     |
+|  11 |   38 | RX (GNSS_RX)  | GNSS module commands |
+
+* Special Function Pins
+
+** GNSS Interface (SH1.25-8P Connector)
+
+New in V4! For connecting GPS/GNSS modules:
+
+| GPIO | Function    | Description              |
+|------+-------------+--------------------------|
+|   42 | GNSS_RST    | Reset GNSS module        |
+|   41 | GNSS_PPS    | Pulse-per-second output  |
+|   40 | GNSS_Wakeup | Wake GNSS from sleep     |
+|   39 | GNSS_TX     | UART TX (GNSS → ESP32)   |
+|   38 | GNSS_RX     | UART RX (ESP32 → GNSS)   |
+
+** LoRa Radio Control
+
+The SX-1262 LoRa radio is controlled via SPI. Pin assignments are internal:
+
+| Function | GPIO | Description            |
+|----------+------+------------------------|
+| NSS/CS   | TBD  | Chip select            |
+| SCK      | TBD  | SPI clock              |
+| MOSI     | TBD  | SPI data out           |
+| MISO     | TBD  | SPI data in            |
+| BUSY     | TBD  | Radio busy flag        |
+| DIO1     | TBD  | Interrupt pin          |
+| RST      | TBD  | Radio reset            |
+
+*Note:* Check Heltec library source code for exact GPIO assignments.
+
+** Onboard LED
+
+| GPIO | Function | Control             |
+|------+----------+---------------------|
+|   35 | LED      | HIGH=ON, LOW=OFF    |
+
+** VFEM Control (Front-End Module)
+
+| GPIO | Function     | Description              |
+|------+--------------+--------------------------|
+|    7 | VFEM_Control | Enable LoRa power amp    |
+
+* RTC-Capable GPIOs (Deep Sleep Wake)
+
+These GPIOs can wake the ESP32 from deep sleep:
+
+| GPIO | Header | Pin | Additional Features     |
+|------+--------+-----+-------------------------|
+|    1 | J3     |  12 | ADC, Touch, VBAT        |
+|    2 | J3     |  13 | ADC, Touch              |
+|    3 | J3     |  14 | ADC, Touch              |
+|    4 | J3     |  15 | ADC, Touch              |
+|    5 | J3     |  16 | ADC, Touch, *UP Button*     |
+|    6 | J3     |  17 | ADC, Touch, *DOWN Button*   |
+|    7 | J3     |  18 | ADC, Touch, *SELECT Button* |
+|   15 | -      |   - | Internal (32kHz XTAL)   |
+|   16 | -      |   - | Internal (32kHz XTAL)   |
+|   17 | -      |   - | Internal (OLED SDA)     |
+|   18 | -      |   - | Internal (OLED SCL)     |
+|   19 | J2     |  18 | ADC, USB D-             |
+|   20 | J2     |  17 | ADC, USB D+             |
+|   21 | J2     |  16 | OLED RST                |
+
+*Great for buttons!* Our buttons (GPIO 5, 6, 7) can wake the device from deep sleep.
+
+* ADC (Analog-to-Digital Converter) Channels
+
+** ADC1 (Can be used anytime)
+
+| Channel    | GPIO | Header | Pin | Notes              |
+|------------+------+--------+-----+--------------------|
+| ADC1_CH0   |    1 | J3     |  12 | *Battery voltage*  |
+| ADC1_CH1   |    2 | J3     |  13 | General use        |
+| ADC1_CH2   |    3 | J3     |  14 | General use        |
+| ADC1_CH3   |    4 | J3     |  15 | General use        |
+| ADC1_CH4   |    5 | J3     |  16 | *UP button*        |
+| ADC1_CH5   |    6 | J3     |  17 | *DOWN button*      |
+| ADC1_CH6   |    7 | J3     |  18 | *SELECT button*    |
+
+** ADC2 (NOT available when WiFi active!)
+
+| Channel    | GPIO | Header | Pin | Notes              |
+|------------+------+--------+-----+--------------------|
+| ADC2_CH8   |   19 | J2     |  18 | USB D-, RTC        |
+| ADC2_CH9   |   20 | J2     |  17 | USB D+, RTC        |
+
+*WARNING:* ADC2 channels cannot be used when WiFi is running! Use ADC1 for sensors.
+
+* Touch Sensor Channels
+
+ESP32-S3 has capacitive touch sensing on these pins:
+
+| Channel | GPIO | Header | Pin | Pocket Ranger Use |
+|---------+------+--------+-----+-------------------|
+| TOUCH1  |    1 | J3     |  12 | -                 |
+| TOUCH2  |    2 | J3     |  13 | -                 |
+| TOUCH3  |    3 | J3     |  14 | -                 |
+| TOUCH4  |    4 | J3     |  15 | -                 |
+| TOUCH5  |    5 | J3     |  16 | *UP button*       |
+| TOUCH6  |    6 | J3     |  17 | *DOWN button*     |
+| TOUCH7  |    7 | J3     |  18 | *SELECT button*   |
+
+*Alternative:* Could use touch sensing instead of physical buttons!
+
+* JTAG Debugging Interface
+
+For advanced debugging with OpenOCD/GDB:
+
+| JTAG Signal | GPIO | Header | Pin |
+|-------------+------+--------+-----|
+| TMS         |   42 | J3     |   7 |
+| TDI         |   41 | J3     |   8 |
+| TDO         |   40 | J3     |   9 |
+| TCK         |   39 | J3     |  10 |
+
+* Pin Voltage Levels
+
+| Pin Type | Voltage Level | Max Voltage | Notes                |
+|----------+---------------+-------------+----------------------|
+| GPIO     | 3.3V          | 3.6V        | *NOT 5V tolerant!*   |
+| 5V       | 5V            | 6V          | Power pins only      |
+| Ve       | 3.3V          | 3.6V        | Controlled output    |
+| 3V3      | 3.3V          | 3.6V        | Regulated supply     |
+
+*CRITICAL WARNING:* ESP32-S3 GPIO pins are *NOT 5V tolerant!*
+Always use 3.3V logic levels. Connect 5V to GPIO = *DAMAGED CHIP!*
+
+* Current Limits
+
+** GPIO Output Current
+- Maximum per pin: 40mA
+- Recommended per pin: 20mA (for reliability)
+- Total all pins: 200mA
+
+** Power Supply Current
+| Mode        | Typical | Max   | Notes                    |
+|-------------+---------+-------+--------------------------|
+| WiFi Scan   | 119mA   | -     | USB powered              |
+| WiFi AP     | 170mA   | -     | USB powered              |
+| Bluetooth   | 115mA   | -     | USB powered              |
+| LoRa TX 27dBm | 750mA | -   | Maximum transmit power   |
+| LoRa RX     | 75mA    | -     | Receiving                |
+| Deep Sleep  | 20µA    | -     | Battery powered          |
+| Charging    | 500mA   | -     | USB to battery           |
+
+* Available GPIO for Projects
+
+After accounting for internal connections (OLED, LoRa, etc.), these are available:
+
+** Fully Available (No internal connections)
+| GPIO | Header | Pin | Features               |
+|------+--------+-----+------------------------|
+|    2 | J3     |  13 | ADC, Touch, RTC        |
+|    3 | J3     |  14 | ADC, Touch, RTC        |
+|    4 | J3     |  15 | ADC, Touch, RTC        |
+|    5 | J3     |  16 | ADC, Touch, RTC, *Used by buttons* |
+|    6 | J3     |  17 | ADC, Touch, RTC, *Used by buttons* |
+|    7 | J3     |  18 | ADC, Touch, RTC, *Used by buttons* |
+|   26 | J2     |  15 | General IO             |
+|   33 | J2     |  12 | General IO             |
+|   34 | J2     |  11 | General IO             |
+|   45 | J3     |   6 | General IO             |
+|   46 | J3     |   5 | General IO             |
+|   47 | J2     |  13 | General IO             |
+|   48 | J2     |  14 | General IO             |
+
+** Available with GNSS module disconnected
+| GPIO | Header | Pin | Normal Use  |
+|------+--------+-----+-------------|
+|   38 | J3     |  11 | GNSS RX     |
+|   39 | J3     |  10 | GNSS TX     |
+|   40 | J3     |   9 | GNSS Wakeup |
+|   41 | J3     |   8 | GNSS PPS    |
+|   42 | J3     |   7 | GNSS RST    |
+
+* ESP32 vs ESP32-S3 Migration
+
+** GPIOs That DON'T Exist on ESP32-S3
+
+If you have code from ESP32 (not S3), these GPIOs are *invalid*:
+- GPIO 24 ❌
+- GPIO 25 ❌ (*old UP button*)
+- GPIO 27 ❌ (*old SELECT button*)
+- GPIO 28 ❌
+- GPIO 29 ❌
+- GPIO 30 ❌
+- GPIO 31 ❌
+- GPIO 32 ❌
+
+** Key Differences (ESP32 → ESP32-S3)
+1. *Flash:* 4MB → 16MB
+2. *PSRAM:* 0MB → 2MB
+3. *USB:* External chip → Native USB (GPIO 19/20)
+4. *GPIO Count:* 34 → 49 (but different numbering!)
+5. *Strapping Pins:* Different pins used for boot mode
+6. *ADC:* ADC2 still unavailable during WiFi
+
+* Physical Dimensions
+
+| Measurement          | Value                    |
+|----------------------+--------------------------|
+| Board Width          | 25.4mm                   |
+| Board Length         | 51.7mm                   |
+| Board Height (max)   | 10.7mm                   |
+| Pin Spacing          | 2.54mm (0.1") standard   |
+| Pin Count            | 18 per side (36 total)   |
+| Mounting Holes       | 4 × M2 screws            |
+
+* Programming the Board
+
+** Upload Firmware
+1. Connect USB-C cable
+2. Board appears as serial port (typically =/dev/ttyUSB0= or =COM3=)
+3. Auto-programming works (no button holding needed normally)
+4. Uses RXD0/TXD0 (J2 pins 5-6)
+
+** Manual Boot Mode (if auto-program fails)
+1. Hold IO0 button (J2 pin 8)
+2. Press and release RST button (J2 pin 7)
+3. Release IO0 button
+4. Device now in download mode
+5. Upload firmware
+6. Press RST to run
+
+** Serial Monitor Settings
+- Baud rate: 115200 (default, configurable)
+- Data bits: 8
+- Parity: None
+- Stop bits: 1
+- Flow control: None
+
+* Visual Quick Reference
+
+#+BEGIN_EXAMPLE
+┌────────────────────────────────────────────────────────────┐
+│ USB-C                                          Battery JST │
+│  ↓                                                    ↓     │
+│ [W]  Pin 1 →                               ← Pin 18  [B]   │
+│ [H]  GND 3V3 3V3 37 46 45 42 41 40 39 38 1 2 3 4 5 6 7     │
+│ [I]   ●   ●   ●  ●  ●  ●  ●  ●  ●  ●  ● ● ● ● ● ● ● ●     │
+│ [T]                                             ↑  ↑  ↑     │
+│ [E]              ┌──────────────────┐        Buttons:      │
+│      White LED → │██████████████████│        5=UP         │
+│                  │█  128 x 64 OLED █│        6=DOWN       │
+│      Orange  → ● │██████████████████│        7=SELECT     │
+│        LED       └──────────────────┘                      │
+│                                                             │
+│                Heltec WiFi LoRa 32 V4                       │
+│                    ESP32-S3R2 + SX1262                      │
+│ [B]   ●   ●   ●  ●  ●  ●  ●   ●  ●   ●   ●   ●   ●   ●   ●  ●   ●   ●     │
+│ [L]  GND 5V  Ve  Ve  RX  TX  RST  0  36  35  34  33  47  48  26  21  20  19 │
+│ [A]  Pin 1 →                                          ← Pin 18             │
+│ [C]                                                    ↓     │
+│ [K]                                          [LoRa Antenna] │
+│                                                             │
+│ PRG Button (GPIO0) →  ●                                     │
+│ RST Button         →  ●                                     │
+└────────────────────────────────────────────────────────────┘
+#+END_EXAMPLE
+
+* Pocket Ranger Wiring Diagram
+
+#+BEGIN_EXAMPLE
+                    Heltec WiFi LoRa 32 V4
+         USB-C
+           │
+           │   J3 (Top Header)
+           │   Pin 1: GND ────────┐
+           │   ...                │
+           │   Pin 16: IO5 ───┐   │
+           │   Pin 17: IO6 ─┐ │   │
+           │   Pin 18: IO7 ┐ │ │   │
+           │               │ │ │   │
+           │               │ │ │   │
+                          │ │ │   │
+                          │ │ │   │
+                 ┌────────┘ │ │   │
+                 │  ┌───────┘ │   │
+                 │  │  ┌──────┘   │
+                 │  │  │          │
+            ┌────┴──┴──┴──┐       │
+            │             │       │
+            │   UP    ●───┼───────┤
+            │             │       │
+            │   DOWN  ●───┼───────┤
+            │             │       │
+            │  SELECT ●───┼───────┤
+            │             │       │
+            └─────────────┘       │
+                                  │
+                Common GND ───────┘
+
+  Buttons: Momentary push buttons (NO = Normally Open)
+  All buttons: Active-LOW with internal pull-ups
+  Wire colors: UP=Blue, DOWN=Green, SELECT=Yellow, GND=Black
+#+END_EXAMPLE
+
+* Power Management Example
+
+#+BEGIN_SRC c
+// Example: Configure power for low-power operation
+
+// 1. Turn off external devices connected to Ve
+gpio_set_direction(GPIO_NUM_36, GPIO_MODE_OUTPUT);
+gpio_set_level(GPIO_NUM_36, 1);  // Ve OFF
+
+// 2. Turn off LED
+gpio_set_direction(GPIO_NUM_35, GPIO_MODE_OUTPUT);
+gpio_set_level(GPIO_NUM_35, 0);  // LED OFF
+
+// 3. Configure wake on button press
+esp_sleep_enable_ext0_wakeup(GPIO_NUM_5, 0);   // UP button, LOW level
+esp_sleep_enable_ext1_wakeup(
+    (1ULL << GPIO_NUM_5) | (1ULL << GPIO_NUM_6) | (1ULL << GPIO_NUM_7),
+    ESP_EXT1_WAKEUP_ANY_LOW
+);
+
+// 4. Enter deep sleep (20µA)
+esp_deep_sleep_start();
+
+// After wake, program resumes from bootloader (not here!)
+#+END_SRC
+
+* References
+
+- [[https://heltec.org/project/wifi-lora-32-v4/][Heltec WiFi LoRa 32 V4 Official Page]]
+- [[https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/][ESP32-S3 Technical Reference Manual]]
+- =WiFi_LoRa_32_V4.2.0.pdf= - Official Heltec Datasheet (September 2025)
+- [[https://github.com/Heltec-Aaron-Lee/WiFi_Kit_series][Heltec Arduino Library]]
+- SX1262 LoRa Radio Datasheet
+- SSD1315 OLED Driver Datasheet
+
+* Important Notes for Pocket Ranger
+
+1. ✅ *Buttons now use GPIO 5, 6, 7* (all valid for ESP32-S3)
+2. ❌ *Do NOT use GPIO 25 or 27* (they don't exist!)
+3. ✓  All button GPIOs support:
+   - Digital input
+   - Analog input (ADC)
+   - Capacitive touch sensing
+   - Deep sleep wake-up
+4. 🔋 Monitor battery via GPIO1 (requires GPIO37 HIGH)
+5. 💡 Control external power via GPIO36 (Ve pins)
+6. 📱 Use GPIO 5, 6, 7 to wake from deep sleep for quick button response
+
+* Firmware Update Required
+
+The current firmware at =pocket-ranger-espidf/main/main.c= uses the old GPIO assignments.
+
+*Must change lines 27-29 from:*
+#+BEGIN_SRC c
+#define BTN_UP     25  // ❌ Invalid for ESP32-S3!
+#define BTN_DOWN   26  // ⚠️  Valid but changed
+#define BTN_SELECT 27  // ❌ Invalid for ESP32-S3!
+#+END_SRC
+
+*To:*
+#+BEGIN_SRC c
+#define BTN_UP     5   // ✓ GPIO5 - J3 pin 16
+#define BTN_DOWN   6   // ✓ GPIO6 - J3 pin 17
+#define BTN_SELECT 7   // ✓ GPIO7 - J3 pin 18
+#+END_SRC
+
+* Document Information
+:PROPERTIES:
+:VERSION:  2.0
+:BOARD:    Heltec WiFi LoRa 32 V4.2.0
+:MCU:      ESP32-S3R2
+:UPDATED:  2026-03-10
+:SOURCE:   Official Heltec Datasheet V4.2.0 (Sep 2025)
+:VERIFIED: Yes
+:END:

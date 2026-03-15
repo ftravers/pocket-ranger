@@ -1,0 +1,82 @@
+* Pocket Ranger - Kid's Wristwatch Radio
+
+Wristwatch-style device for kids: press button to talk, hold for
+emergency. Parents answer via phone app. LoRa radio + internet relay
+system. Waterproof, rechargeable, no screen needed.
+
+- Hardware: Heltec WiFi LoRa 32 V3 (ESP32-S3), mic, speaker, GPS
+- Range: 1-15 km (adaptive modes based on signal)
+- Battery: 1000mAh LiPo, 4-6 hours active
+- Case: 3D-printed PETG, IP67 waterproof
+- Cost: ~$150-200 for two kids + one relay
+
+* What We've Built (March 2026)
+
+** Firmware (ESP-IDF)
+- Pocket Ranger child device firmware with button support
+- Ranger Relay home gateway firmware
+- Both running in QEMU emulator
+- Python viewer showing SSD1306 display output
+
+** Go WebSocket Server
+- Minimal signaling server: 5.28 MB Docker image, 2.84 MiB RAM
+- Handles device registry, WebSocket connections, message routing
+- Production ready with Docker Compose and K8s configs
+- Deployable to Hetzner K8s cluster under bcpropertyrights.ca/pocket-ranger-signals
+
+** Key Technical Findings
+
+*LoRa Bandwidth Constraint:*
+- LoRa too slow for standard voice (250 bps - 5.5 kbps available)
+- Solution: Adaptive modes based on distance/signal
+  - Voice (<4km): CODEC2 at 2.4 kbps
+  - Text (4-11km): Predefined messages
+  - Emergency (11-15km): Beacon only
+
+*Go vs Rust for Servers:*
+- Go chosen for signaling server (I/O-bound, WebSocket)
+- Rust better for embedded/CPU-intensive tasks
+- Go: 2.84 MiB RAM vs 100+ MB for Node/Python
+
+*Docker Scratch Images:*
+- Scratch = 0-byte base image for static Go binaries
+- Final image: 5.28 MB (97% smaller than alternatives)
+- Maximum security: no shell, no packages
+
+** Server Deployment
+
+*Recommended:* Deploy to existing Hetzner K8s cluster (€0/month)
+- URL: =wss://bcpropertyrights.ca/pocket-ranger-signals/ws=
+- Uses nginx Ingress path-based routing
+- Automatic HTTPS via cert-manager
+- Deploy: =kubectl apply -f server/deployments/kubernetes/deployment.yaml=
+
+Files:
+- =server/deployments/kubernetes/deployment.yaml= - K8s manifests
+- =server/deployments/docker/docker-compose.yml= - Docker Compose
+- =server/scripts/deployment/*= - Automated deployment scripts
+
+* Development Roadmap
+
+** Hardware Testing
+- Buy Heltec WiFi LoRa 32 V3 boards (915 MHz for Canada)
+- Test LoRa communication and range
+- Add mic, speaker, buttons
+- Test audio over LoRa with CODEC2
+
+** Mobile App
+- Flutter app connecting to WebSocket server
+- Receive notifications, answer calls
+- Display location, battery status
+
+** Physical Device
+- 3D print waterproof case (IP67)
+- Integrate GPS module
+- Add battery and charging circuit
+- Implement button controls
+
+** Future Enhancements
+- Voice command recognition ("Call Dad")
+- Emergency beacon with GPS
+- Parent app polish (geofencing, call history)
+- Multi-relay mesh network

@@ -23,10 +23,13 @@ static const char *TAG = "POCKET_RANGER";
 #define I2C_MASTER_NUM     I2C_NUM_0
 #define I2C_MASTER_FREQ_HZ 100000
 
-// Button Configuration (matching Arduino pins)
-#define BTN_UP     25
-#define BTN_DOWN   26
-#define BTN_SELECT 27
+// Button Configuration - Updated for Heltec WiFi LoRa 32 V4 (ESP32-S3)
+// GPIO 25 and 27 don't exist on ESP32-S3! Using GPIO 5, 6, 7 instead.
+// These pins are on Header J3, pins 16-18 (all adjacent for easier wiring)
+// All are RTC-capable (can wake from deep sleep) and have ADC/Touch capabilities
+#define BTN_UP     5   // GPIO5 - J3 pin 16 (was GPIO25 - invalid for ESP32-S3!)
+#define BTN_DOWN   6   // GPIO6 - J3 pin 17 (was GPIO26)
+#define BTN_SELECT 7   // GPIO7 - J3 pin 18 (was GPIO27 - invalid for ESP32-S3!)
 
 // Debounce settings
 #define DEBOUNCE_DELAY_MS 50

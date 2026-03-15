@@ -121,9 +121,11 @@ Based on the serial output, the display currently shows:
 
 ```
 Button Actions:
-- UP (GPIO 25):     Move selection up → "Settings" → "I'm Okay" → "Call Mom" → "Call Dad" → ...
-- DOWN (GPIO 26):   Move selection down → "Call Dad" → "Call Mom" → "I'm Okay" → "Settings" → ...
-- SELECT (GPIO 27): Show "Calling [selected item]" screen for 2 seconds
+- UP (GPIO 5):      Move selection up → "Settings" → "I'm Okay" → "Call Mom" → "Call Dad" → ... (J3 pin 16)
+- DOWN (GPIO 6):    Move selection down → "Call Dad" → "Call Mom" → "I'm Okay" → "Settings" → ... (J3 pin 17)
+- SELECT (GPIO 7):  Show "Calling [selected item]" screen for 2 seconds (J3 pin 18)
+
+**Updated for ESP32-S3:** GPIO 25 and 27 don't exist! Now using GPIO 5, 6, 7 (all adjacent on Header J3).
 ```
 
 ## Technical Implementation

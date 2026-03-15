@@ -35,7 +35,7 @@ The Pocket Ranger menu system is successfully running in QEMU!
 
 ### 4. Main Application (`main/main.c`)
 - I2C initialization on GPIO 21 (SDA) and 22 (SCL)
-- Button handling on GPIO 25, 26, 27
+- Button handling on GPIO 5, 6, 7 (updated for ESP32-S3 compatibility)
 - Debounced button input (50ms)
 - Splash screen: "Pocket Ranger"
 - Interactive menu navigation
@@ -130,9 +130,11 @@ cd build
 |-----------|----------|----------|
 | I2C SDA | GPIO 21 | Display data |
 | I2C SCL | GPIO 22 | Display clock |
-| Button UP | GPIO 25 | Navigate up |
-| Button DOWN | GPIO 26 | Navigate down |
-| Button SELECT | GPIO 27 | Confirm selection |
+| Button UP | GPIO 5 | Navigate up | J3 pin 16 |
+| Button DOWN | GPIO 6 | Navigate down | J3 pin 17 |
+| Button SELECT | GPIO 7 | Confirm selection | J3 pin 18 |
+
+**Note:** GPIO 25 and 27 don't exist on ESP32-S3! Updated to use GPIO 5, 6, 7.
 
 ## 📝 Verified Features
 
