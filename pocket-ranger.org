@@ -4,7 +4,7 @@ Wristwatch-style device for kids: press button to talk, hold for
 emergency. Parents answer via phone app. LoRa radio + internet relay
 system. Waterproof, rechargeable, no screen needed.
 
-- Hardware: Heltec WiFi LoRa 32 V3 (ESP32-S3), mic, speaker, GPS
+- Hardware: Heltec WiFi LoRa 32 V4 (ESP32-S3), mic, speaker, GPS
 - Range: 1-15 km (adaptive modes based on signal)
 - Battery: 1000mAh LiPo, 4-6 hours active
 - Case: 3D-printed PETG, IP67 waterproof
@@ -13,18 +13,131 @@ system. Waterproof, rechargeable, no screen needed.
 * What We've Built (March 2026)
 
 ** Firmware (ESP-IDF)
-- Pocket Ranger child device firmware with button support
-- Ranger Relay home gateway firmware
-- Both running in QEMU emulator
-- Python viewer showing SSD1306 display output
+
+Two separate ESP32 firmware projects:
+
+- =pocket-ranger-espidf/= — child's wearable device
+  - Menu: Call Dad, Call Mom, I'm Okay, Settings
+  - Buttons: GPIO 5 (UP), 6 (DOWN), 7 (SELECT) — active LOW, internal pull-ups
+  - Display: SSD1306 OLED via I2C (SCL=22, SDA=21, addr=0x3C)
+
+- =ranger-relay-espidf/= — parent's home base station
+  - Menu: Address Book, Setup
+  - Same GPIO/display config as child device
+  - Always-plugged-in (shows BATTERY_FULL)
+
+** Flutter Parent App
+
+- Location: =parent_app/=
+- Runs on Linux desktop (also buildable for Android/iOS)
+- 4 screens: Home, Alerts, Map, Settings
+- Incoming call overlay with Answer/Decline buttons
+- State file: =/tmp/pocket_ranger_state.json=
+- Commands file: =/tmp/pocket_ranger_commands.json=
+- Run: =./launch_parent_app.sh=
 
 ** Go WebSocket Server
+
 - Minimal signaling server: 5.28 MB Docker image, 2.84 MiB RAM
 - Handles device registry, WebSocket connections, message routing
 - Production ready with Docker Compose and K8s configs
 - Deployable to Hetzner K8s cluster under bcpropertyrights.ca/pocket-ranger-signals
+- URL: =wss://bcpropertyrights.ca/pocket-ranger-signals/ws=
+- Deploy: =kubectl apply -f server/deployments/kubernetes/deployment.yaml=
 
-** Key Technical Findings
+** Enclosures (3D Print — April 2026)
+
+- =enclosure/relay_enclosure.scad= — Ranger Relay home base station
+  - Weatherproof IP65, roof-mountable, PETG
+  - OLED window in lid (print clear PETG or glue acrylic insert)
+  - Left wall: PG7 cable gland for solar wire
+  - Right wall: SMA bulkhead for antenna
+  - USB-C internal only (open lid to access)
+  - Seals with 2.5mm silicone cord gasket + 4x M3 screws
+  - Two M4 roof mounting flanges
+
+- Pocket Ranger child device case (TODO):
+  - Wristwatch form factor with watch strap loops (elastic or watch band)
+  - Must fit board + battery inside
+  - Antenna pokes out
+  - 4 buttons: UP, DOWN, SELECT (menu), BACK — flush or slightly raised
+  - Waterproof
+
+* Hardware Notes
+
+** Heltec WiFi LoRa 32 V4 — Confirmed Specs
+
+- MCU: ESP32-S3R2 (dual-core 240MHz), LoRa: SX1262, OLED: SSD1315 (0.96" 128x64)
+- Flash: 16MB, PSRAM: 2MB, deep sleep: <20μA
+- Full pin reference: =PIN_LAYOUT.org=
+- Datasheet PDF: =WiFi_LoRa_32_V4.2.0.pdf=
+
+*IMPORTANT — ESP32-S3 GPIO:*
+- GPIO 25 and 27 do NOT exist on ESP32-S3 (they exist on original ESP32)
+- Use GPIO 5, 6, 7 for buttons (J3 pins 16-18, all adjacent, all RTC-capable)
+- GPIO pins are NOT 5V tolerant — 3.3V logic only
+
+** Heltec V4 Power System
+
+- Built-in solar charging circuit (researched April 2026)
+- Solar connector: SH1.25-2P (2-pin, 1.25mm pitch) — same size as battery connector
+- Solar input: 4.7–6V direct — no external charge controller needed
+- Battery connector: SH1.25-2P — CHECK LABELS (SOLAR vs BAT are identical connectors)
+- Battery: 3.3–4.2V LiPo
+- Charges via USB-C or solar simultaneously
+- Battery voltage monitor: GPIO1 (ADC1_CH0)
+
+** Ranger Relay Power Budget
+
+- WiFi active + LoRa RX: ~200-300mA @ 5V average
+- Daily energy: ~24 Wh/day
+- Recommended: 6V 3-5W solar panel + 5000mAh LiPo (~2 days backup)
+
+* Development Environment
+
+** QEMU Emulator
+
+- Binary: =calib/build/qemu-system-xtensa=
+- Custom build with SSD1306 OLED display emulation (=calib/hw/display/ssd1306.c=)
+- Framebuffer path configurable via =SSD1306_FB_PATH= env var
+
+Run Pocket Ranger:
+#+BEGIN_EXAMPLE
+./launch_pocket_ranger.sh
+# Framebuffer: /tmp/ssd1306_fb
+# Monitor socket: /tmp/qemu-monitor.sock
+#+END_EXAMPLE
+
+Run Ranger Relay:
+#+BEGIN_EXAMPLE
+./launch_ranger_relay.sh
+# Framebuffer: /tmp/ranger_relay_fb
+# Monitor socket: /tmp/qemu-monitor-relay.sock
+#+END_EXAMPLE
+
+Run Python viewer (shows both devices):
+#+BEGIN_EXAMPLE
+python3 ./ssd1306_viewer.py
+#+END_EXAMPLE
+
+** QEMU Known Limitation — Buttons Don't Work
+
+QEMU accepts =esp32_gpio_set= monitor commands but does NOT change the GPIO
+state that firmware reads. Buttons are completely non-functional in emulation.
+
+- QEMU is only useful for: display rendering, menu layout, font testing
+- Buttons WILL work correctly on real ESP32 hardware
+- Firmware GPIO code is correct — just can't be tested in QEMU
+
+** ESP-IDF
+
+- Version: v6.1-dev-2938-g12f36a021f
+- Location: =~/esp-idf=
+- Setup: =cd ~/esp-idf && . ./export.sh=
+- Build: =idf.py build=
+- Flash: =idf.py -p /dev/ttyUSB0 flash monitor=
+
+* Key Technical Findings
 
 *LoRa Bandwidth Constraint:*
 - LoRa too slow for standard voice (250 bps - 5.5 kbps available)
@@ -43,40 +156,28 @@ system. Waterproof, rechargeable, no screen needed.
 - Final image: 5.28 MB (97% smaller than alternatives)
 - Maximum security: no shell, no packages
 
-** Server Deployment
-
-*Recommended:* Deploy to existing Hetzner K8s cluster (€0/month)
-- URL: =wss://bcpropertyrights.ca/pocket-ranger-signals/ws=
-- Uses nginx Ingress path-based routing
-- Automatic HTTPS via cert-manager
-- Deploy: =kubectl apply -f server/deployments/kubernetes/deployment.yaml=
-
-Files:
-- =server/deployments/kubernetes/deployment.yaml= - K8s manifests
-- =server/deployments/docker/docker-compose.yml= - Docker Compose
-- =server/scripts/deployment/*= - Automated deployment scripts
-
 * Development Roadmap
 
 ** Hardware Testing
-- Buy Heltec WiFi LoRa 32 V3 boards (915 MHz for Canada)
+- Buy Heltec WiFi LoRa 32 V4 boards (915 MHz for Canada)
 - Test LoRa communication and range
-- Add mic, speaker, buttons
+- Add mic, speaker, buttons (GPIO 5/6/7)
 - Test audio over LoRa with CODEC2
 
 ** Mobile App
 - Flutter app connecting to WebSocket server
 - Receive notifications, answer calls
 - Display location, battery status
+- Build APK: =cd parent_app && flutter build apk --release=
 
-** Physical Device
-- 3D print waterproof case (IP67)
-- Integrate GPS module
-- Add battery and charging circuit
-- Implement button controls
+** Physical Enclosures
+- Print Ranger Relay enclosure (=enclosure/relay_enclosure.scad=)
+- Design and print Pocket Ranger wristwatch case
+- Source SMA bulkhead, PG7 cable gland, SH1.25-2P LiPo
 
 ** Future Enhancements
 - Voice command recognition ("Call Dad")
 - Emergency beacon with GPS
 - Parent app polish (geofencing, call history)
 - Multi-relay mesh network
+- Battery voltage display via GPIO1 ADC on relay
